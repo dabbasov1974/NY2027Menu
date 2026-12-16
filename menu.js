@@ -1,0 +1,28 @@
+// Вставьте сюда адрес веб-приложения Apps Script (заканчивается на /exec)
+const API='PASTE_WEB_APP_URL';
+const P={c:['Курица','Chicken'],p:['Свинина','Pork'],b:['Говядина','Beef'],s:['Креветки','Shrimp'],f:['Морепродукты','Seafood']};
+const D=[['Пад тай','Thai Fried Noodles','cpbsf'],['Том ям','Tom Tum Kung','scpbf'],['Куриный суп на кокосовом молоке','Thai Chicken Soup in Coconut Milk','cpbsf'],['Морепродукты с карри','Stir-Fried Seafood Curry','fcpbs'],['Жаркое с базиликом','Fried Basil Leave','cpbsf'],['Острый карри','Spicy Curry','cpbsf'],['Карри панаенг','Karng Phanaeng Curry','cpbsf'],['Массаман карри','Massaman Curry','cpbsf'],['Прозрачный суп','Clear Soup','cpbsf'],['Кайлан с хрустящей свининой','Kai Lan and Crispy Pork','pcbsf'],['Говядина в устричном соусе','Beef with Oyster Sauce','bcpsf'],['Кисло-сладкое жаркое','Sour and Sweet Stir-Fry','cpbsf'],['Острый мясной фарш','Spicy Minced Meat','pbc'],['Рыба гриль','Grilled Fish',''],['Жареная курица','Fried Chicken',''],['BBQ свинина или говядина','BBQ Pork or Beef','pb'],['BBQ креветки','BBQ Shrimp or Prawn',''],['BBQ кальмар','BBQ Squid',''],['Картофель фри','Fried Potato',''],['Рис','Steamed Rice','']];
+const MAIN={1:'s',2:'c',3:'f',9:'p',10:'b'};
+const NAMES=['Лиза','Настя','Наташа','Света','Дима','Женя','Тим'];
+const changed=(i,v)=>i in MAIN&&v!==MAIN[i];
+const $=id=>document.getElementById(id);
+const tg=window.Telegram&&Telegram.WebApp;
+if(tg){tg.ready();tg.expand()}
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+async function api(action,data){
+  if(!tg||!tg.initData)throw new Error('Откройте страницу из Telegram');
+  let r;
+  try{r=await(await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({action,initData:tg.initData},data))})).json()}
+  catch(e){throw new Error('Нет связи с таблицей. Попробуйте еще раз')}
+  if(!r.ok)throw new Error(r.error);
+  return r;
+}
+// строки одного блюда: items = ['c','p',...] - по элементу на порцию
+function dishLines(i,items){
+  const [ru,en]=D[i],n={};for(const v of items)n[v]=(n[v]||0)+1;
+  return Object.entries(n).map(([v,q])=>{
+    const p=v&&!(i in MAIN);
+    return (+i+1)+'. '+ru+(p?', '+P[v][0].toLowerCase():'')+' x'+q+' ('+en+(p?', '+P[v][1]:'')+')'+(changed(i,v)?' - main ingredient change: '+P[v][1]:'');
+  });
+}
+const orderLines=items=>Object.keys(items).sort((a,b)=>a-b).flatMap(i=>dishLines(i,items[i]));

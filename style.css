@@ -1,0 +1,23 @@
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0b1a33;color:#fff;font:16px/1.35 system-ui,-apple-system,sans-serif;padding:14px 12px 150px;max-width:640px;margin:auto}
+h1{text-align:center;color:#ffd777;font-size:24px;margin-bottom:12px}
+.top{display:flex;gap:8px;margin-bottom:12px}
+#info{text-align:center;color:#b5d4f4;margin-bottom:10px}
+input{min-width:0;flex:1;background:#1c3157;color:#fff;border:1px solid #ffd77766;border-radius:10px;padding:10px;font:inherit;color-scheme:dark}
+.dish{background:#14264a;border:1px solid #ffffff1a;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.dish.on{border-color:#ffd777}
+.row{display:flex;align-items:center;gap:8px}
+.name{flex:1}.name small{display:block;color:#b5d4f4;font-size:12px}
+button{font:inherit;color:#fff;background:#1c3157;border:1px solid #ffd77766;border-radius:10px;min-width:40px;min-height:40px;cursor:pointer}
+.line{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.line select{flex:1;background:#1c3157;color:#fff;border:1px solid #ffffff33;border-radius:8px;padding:8px;font:inherit}
+.line button{min-height:36px}
+footer{position:fixed;left:0;right:0;bottom:0;background:#0b1a33f2;border-top:1px solid #ffd77766;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+footer div{max-width:616px;margin:auto;display:flex;gap:8px}
+#save{flex:1;background:#ffd777;color:#0b1a33;font-weight:600;min-height:48px}
+#note{text-align:center;font-size:13px;color:#b5d4f4;margin-bottom:6px;display:block}
+.chg{color:#ffd777;font-size:13px;margin-top:4px}
+button:disabled{opacity:.45}
+.wide{width:100%;margin-bottom:8px}
+h2{color:#ffd777;font-size:18px;margin:16px 0 8px}
+.act{display:flex;gap:8px;margin-top:8px}.act button{flex:1}

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tools</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<h1>Tools</h1>
+<button id="back" class="wide">← К меню</button>
+<div id="info">Загрузка...</div>
+<div id="main" hidden>
+<div class="top"><select id="sess" class="wide"></select></div>
+<h2>Для повара</h2>
+<div class="dish" id="chef"></div>
+<button id="copy" class="wide">Копировать список</button>
+<h2>Кто что заказал</h2>
+<div id="orders"></div>
+<h2>Управление</h2>
+<button id="refresh" class="wide">Обновить</button>
+<button id="toggle" class="wide"></button>
+<button id="new" class="wide">Новый ужин</button>
+</div>
+<script src="menu.js"></script>
+<script>
+let S=null;
+const ask=q=>new Promise(r=>tg.showConfirm?tg.showConfirm(q,r):r(confirm(q)));
+const chefText=()=>{
+  const all={};for(const o of S.orders)for(const i in o.items)(all[i]=all[i]||[]).push(...o.items[i]);
+  return orderLines(all).join('\n');
+};
+function draw(){
+  $('main').hidden=false;
+  $('info').textContent=!S.session?'Ужинов еще не было':'Ужин '+S.date+(S.shown!==S.session?' (архив)':S.open?' - прием открыт':' - прием закрыт')+'. Заказов: '+S.orders.length;
+  $('sess').textContent='';
+  for(const d of S.history){const o=el('option','','Ужин '+d.date+' №'+d.session);o.value=d.session;$('sess').append(o)}
+  $('sess').value=S.shown;$('sess').hidden=S.history.length<2;
+  $('chef').textContent='';
+  const t=chefText();
+  for(const l of (t||'Пока пусто').split('\n'))$('chef').append(el('div','',l));
+  $('copy').disabled=!t;
+  $('orders').textContent='';
+  const live=S.shown===S.session;
+  for(const o of S.orders){
+    const card=el('div','dish');card.append(el('b','',o.who));
+    for(const l of orderLines(o.items))card.append(el('div','',l));
+    if(live){
+      const act=el('div','act'),ed=el('button','','Исправить'),rm=el('button','','Удалить');
+      ed.onclick=()=>location.href='order.html?edit='+encodeURIComponent(o.who)+location.hash;
+      rm.onclick=async()=>{if(await ask('Удалить заказ: '+o.who+'?'))run('remove',{who:o.who})};
+      act.append(ed,rm);card.append(act);
+    }
+    $('orders').append(card);
+  }
+  $('toggle').textContent=S.open?'Закрыть прием заказов':'Открыть прием заказов';
+  $('toggle').hidden=!S.session;
+}
+async function run(action,data){
+  $('info').textContent='Подождите...';
+  document.querySelectorAll('button').forEach(b=>b.disabled=true);
+  let err='';
+  try{S=await api(action,data)}catch(e){err=e.message}
+  document.querySelectorAll('button').forEach(b=>b.disabled=false);
+  if(S)draw();
+  if(err)$('info').textContent=err;
+}
+$('back').onclick=()=>location.href='order.html'+location.hash;
+$('sess').onchange=()=>run('admin',{show:+$('sess').value});
+$('refresh').onclick=()=>run('admin');
+$('toggle').onclick=()=>run('toggle');
+$('new').onclick=async()=>{if(await ask('Начать новый ужин и отправить кнопку в группу?'))run('newDinner')};
+$('copy').onclick=()=>navigator.clipboard.writeText('Ужин '+S.date+'\n\n'+chefText()).then(()=>$('info').textContent='Список скопирован',()=>$('info').textContent='Не удалось скопировать');
+run('admin');
+</script>
+</body></html>
