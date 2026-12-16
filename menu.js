@@ -1,5 +1,5 @@
 // Вставьте сюда адрес веб-приложения Apps Script (заканчивается на /exec)
-const API='PASTE_WEB_APP_URL';
+const API='https://script.google.com/macros/s/AKfycby3mUe_iIOwi2v5gzKsLlr0hLhHr8jQug9G2PZedGpzNs1tbsSbnGV-3jgPRf1hzxc/exec';
 const P={c:['Курица','Chicken'],p:['Свинина','Pork'],b:['Говядина','Beef'],s:['Креветки','Shrimp'],f:['Морепродукты','Seafood']};
 const D=[['Пад тай','Thai Fried Noodles','cpbsf'],['Том ям','Tom Tum Kung','scpbf'],['Куриный суп на кокосовом молоке','Thai Chicken Soup in Coconut Milk','cpbsf'],['Морепродукты с карри','Stir-Fried Seafood Curry','fcpbs'],['Жаркое с базиликом','Fried Basil Leave','cpbsf'],['Острый карри','Spicy Curry','cpbsf'],['Карри панаенг','Karng Phanaeng Curry','cpbsf'],['Массаман карри','Massaman Curry','cpbsf'],['Прозрачный суп','Clear Soup','cpbsf'],['Кайлан с хрустящей свининой','Kai Lan and Crispy Pork','pcbsf'],['Говядина в устричном соусе','Beef with Oyster Sauce','bcpsf'],['Кисло-сладкое жаркое','Sour and Sweet Stir-Fry','cpbsf'],['Острый мясной фарш','Spicy Minced Meat','pbc'],['Рыба гриль','Grilled Fish',''],['Жареная курица','Fried Chicken',''],['BBQ свинина или говядина','BBQ Pork or Beef','pb'],['BBQ креветки','BBQ Shrimp or Prawn',''],['BBQ кальмар','BBQ Squid',''],['Картофель фри','Fried Potato',''],['Рис','Steamed Rice','']];
 const MAIN={1:'s',2:'c',3:'f',9:'p',10:'b'};
