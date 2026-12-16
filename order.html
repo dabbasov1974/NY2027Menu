@@ -3,17 +3,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Заказ ужина</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head><body>
 <h1>Заказ ужина</h1>
+<div id="dinner"></div>
+<div id="info">Загрузка...</div>
+<div id="main" hidden>
 <button id="tools" class="wide" hidden>⚙ Tools</button>
 <button id="photo" class="wide">📷 Посмотреть фото меню</button>
-<div id="info">Загрузка...</div>
 <div class="top"><select id="who" class="wide"><option value="">Выберите имя</option></select></div>
 <div id="list"></div>
-<footer><span id="note"></span><div><button id="clear">Очистить</button><button id="save" disabled>Сохранить заказ</button></div></footer>
+</div>
+<footer hidden><span id="note"></span><div><button id="clear">Очистить</button><button id="save" disabled>Сохранить заказ</button></div></footer>
 <div id="view" hidden><button id="close">✕ Закрыть</button><div><img alt="Меню шеф-повара" title="Нажмите, чтобы увеличить"></div></div>
-<script src="menu.js?v=2"></script>
+<div id="dishview" hidden><div class="box"><img alt=""><h2></h2><small></small><p></p><small class="by"></small><button class="wide">✕ Закрыть</button></div></div>
+<script src="menu.js?v=3"></script>
 <script>
 const EDIT=new URLSearchParams(location.search).get('edit');
 let S=null,items={};
@@ -24,8 +28,9 @@ function draw(){
   $('list').textContent='';
   D.forEach(([ru,en,opts],i)=>{
     const a=items[i]||[];
-    const card=el('div','dish'+(a.length?' on':'')),row=el('div','row'),name=el('div','name',(i+1)+'. '+ru);
+    const card=el('div','dish'+(a.length?' on':'')),row=el('div','row'),name=el('div','name',(i+1)+'. '+ru+' ⓘ');
     name.append(el('small','',en));
+    name.onclick=()=>show(i);
     const add=el('button','','+');add.setAttribute('aria-label','Добавить порцию: '+ru);
     add.onclick=()=>{a.push(opts[0]||'');items[i]=a;draw()};
     row.append(name,add);card.append(row);
@@ -48,20 +53,39 @@ function draw(){
   });
   note();
 }
+let prev='',open=-1;
 function pick(){
-  const o=S&&S.orders.find(o=>o.who===$('who').value);
-  items=o?JSON.parse(JSON.stringify(o.items)):{};
-  try{localStorage.setItem('who',$('who').value)}catch(e){}
+  const who=$('who').value,o=S&&S.orders.find(o=>o.who===who);
+  // выбранное до выбора имени не теряем, если у человека еще нет заказа
+  if(o)items=JSON.parse(JSON.stringify(o.items));else if(prev)items={};
+  prev=who;
   draw();
 }
+function show(i){
+  open=i;
+  const v=$('dishview'),x=window.DISHES&&DISHES[i],img=v.querySelector('img');
+  v.querySelector('h2').textContent=(i+1)+'. '+D[i][0];
+  v.querySelector('small').textContent=D[i][1];
+  v.querySelector('p').textContent=x?x.d:'Загрузка...';
+  v.querySelector('.by').textContent=x?x.by:'';
+  img.hidden=!x;if(x)img.src=x.img;
+  v.hidden=false;document.body.style.overflow='hidden';
+}
+window.onDishes=()=>{if(!$('dishview').hidden)show(open)};
+$('dishview').onclick=e=>{if(e.target===$('dishview')||e.target.closest('button')){$('dishview').hidden=true;document.body.style.overflow=''}};
+const loadDishes=()=>{const s=document.createElement('script');s.src='dishes.js?v=3';document.body.append(s)};
+// дата из кнопки в группе видна сразу, еще до загрузки
+const sp=/^d(\d\d)(\d\d)(\d{4})$/.exec(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param||'');
+if(sp)$('dinner').textContent='Ужин '+sp[1]+'.'+sp[2]+'.'+sp[3];
 async function start(){
   try{
     S=await api('state');
-    let last='';try{last=localStorage.getItem('who')||''}catch(e){}
-    $('who').value=NAMES.includes(EDIT||last)?EDIT||last:'';
+    $('who').value=NAMES.includes(EDIT)?EDIT:'';
     pick();
     $('tools').hidden=!S.admin;
-    $('info').textContent=!S.session?'Заказ еще не открыт':'Ужин '+S.date+(S.open?'':' - прием заказов закрыт');
+    $('dinner').textContent=!S.session?'Заказ еще не открыт':'Ужин '+S.date+(S.open?'':' - прием заказов закрыт');
+    $('info').hidden=true;$('main').hidden=false;document.querySelector('footer').hidden=false;
+    loadDishes();
     $('save').disabled=!S.session||(!S.open&&!S.admin);
   }catch(e){$('info').textContent=e.message}
 }
@@ -70,7 +94,7 @@ const img=$('view').querySelector('img');
 $('photo').onclick=()=>{img.src='menu.jpg';img.className='';$('view').hidden=false;document.body.style.overflow='hidden'};
 $('close').onclick=()=>{$('view').hidden=true;document.body.style.overflow=''};
 img.onclick=()=>img.classList.toggle('big');
-$('tools').onclick=()=>location.href='tools.html?v=2'+location.hash;
+$('tools').onclick=()=>location.href='tools.html?v=3'+location.hash;
 $('clear').onclick=()=>{items={};draw();note('Очищено. Нажмите «Сохранить», чтобы отменить заказ')};
 $('save').onclick=async()=>{
   const who=$('who').value;

@@ -17,6 +17,20 @@ async function api(action,data){
   if(!r.ok)throw new Error(r.error);
   return r;
 }
+// список для повара: только по-английски
+function chefLines(items){
+  return Object.keys(items).sort((a,b)=>a-b).flatMap(i=>{
+    const en=D[i][1],n={};for(const v of items[i])n[v]=(n[v]||0)+1;
+    return Object.entries(n).map(([v,q])=>{
+      let x='';
+      if(v&&v!==MAIN[i]){
+        const ing=P[v][1].toLowerCase(),main=MAIN[i]&&P[MAIN[i]][1];
+        x=main&&en.toLowerCase().includes(main.toLowerCase())?' ('+ing+' instead of '+main.toLowerCase()+')':' (with '+ing+')';
+      }
+      return (+i+1)+'. '+en+x+' x'+q;
+    });
+  });
+}
 // строки одного блюда: items = ['c','p',...] - по элементу на порцию
 function dishLines(i,items){
   const [ru,en]=D[i],n={};for(const v of items)n[v]=(n[v]||0)+1;
