@@ -1,10 +1,10 @@
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:#0b1a33;color:#fff;font:16px/1.35 system-ui,-apple-system,sans-serif;padding:14px 12px 150px;max-width:640px;margin:auto}
+body{background:transparent;color:#fff;font:16px/1.35 system-ui,-apple-system,sans-serif;padding:14px 12px 150px;max-width:640px;margin:auto}
 h1{text-align:center;color:#ffd777;font-size:24px;margin-bottom:12px}
 .top{display:flex;gap:8px;margin-bottom:12px}
 #info{text-align:center;color:#b5d4f4;margin-bottom:10px}
 input{min-width:0;flex:1;background:#1c3157;color:#fff;border:1px solid #ffd77766;border-radius:10px;padding:10px;font:inherit;color-scheme:dark}
-.dish{background:#14264a;border:1px solid #ffffff1a;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.dish{background:#14264ae0;border:1px solid #ffffff1a;border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .dish.on{border-color:#ffd777}
 .row{display:flex;align-items:center;gap:8px}
 .name{flex:1}.name small{display:block;color:#b5d4f4;font-size:12px}
@@ -21,3 +21,18 @@ button:disabled{opacity:.45}
 .wide{width:100%;margin-bottom:8px}
 h2{color:#ffd777;font-size:18px;margin:16px 0 8px}
 .act{display:flex;gap:8px;margin-top:8px}.act button{flex:1}
+html{background:#1d1245}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(bg.svg) center bottom/cover no-repeat}
+h1,h2,#info{text-shadow:0 1px 4px #000a}
+#info{color:#fff}
+#who{-webkit-appearance:none;appearance:none;width:100%;min-width:0;background:#14264a;color:#fff;border:2px solid #ffd777;border-radius:12px;padding:12px 16px;font-size:22px;font-weight:600;text-align:center;text-align-last:center}
+#clear{flex:none;padding:0 16px;white-space:nowrap}
+.qty{flex:1;font-size:17px}
+.line button{min-width:44px}
+#date{width:100%;margin-bottom:8px;text-align:center}
+#view{position:fixed;inset:0;background:#000;z-index:10;display:flex;flex-direction:column}
+#view[hidden]{display:none}
+#view div{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+#view img{display:block;width:100%}
+#view img.big{width:260%}
+#view button{margin:8px;min-height:48px}

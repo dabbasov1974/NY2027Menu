@@ -3,15 +3,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Заказ ужина</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head><body>
 <h1>Заказ ужина</h1>
 <button id="tools" class="wide" hidden>⚙ Tools</button>
+<button id="photo" class="wide">📷 Посмотреть фото меню</button>
 <div id="info">Загрузка...</div>
 <div class="top"><select id="who" class="wide"><option value="">Выберите имя</option></select></div>
 <div id="list"></div>
 <footer><span id="note"></span><div><button id="clear">Очистить</button><button id="save" disabled>Сохранить заказ</button></div></footer>
-<script src="menu.js"></script>
+<div id="view" hidden><button id="close">✕ Закрыть</button><div><img alt="Меню шеф-повара" title="Нажмите, чтобы увеличить"></div></div>
+<script src="menu.js?v=2"></script>
 <script>
 const EDIT=new URLSearchParams(location.search).get('edit');
 let S=null,items={};
@@ -27,10 +29,16 @@ function draw(){
     const add=el('button','','+');add.setAttribute('aria-label','Добавить порцию: '+ru);
     add.onclick=()=>{a.push(opts[0]||'');items[i]=a;draw()};
     row.append(name,add);card.append(row);
-    a.forEach((v,k)=>{
+    if(!opts&&a.length){
+      const line=el('div','line'),del=el('button','','−'),plus=el('button','','+');
+      del.setAttribute('aria-label','Убрать порцию');plus.setAttribute('aria-label','Еще порция');
+      del.onclick=()=>{a.pop();if(!a.length)delete items[i];draw()};
+      plus.onclick=add.onclick;
+      line.append(el('span','qty','порций: '+a.length),del,plus);card.append(line);add.hidden=true;
+    }
+    if(opts)a.forEach((v,k)=>{
       const line=el('div','line');
-      if(opts){const s=el('select');for(const o of opts){const op=el('option','',P[o][0]);op.value=o;s.append(op)}s.value=v;s.onchange=()=>{a[k]=s.value;draw()};line.append(s)}
-      else line.append(el('span','name','1 порция'));
+      const s=el('select');for(const o of opts){const op=el('option','',P[o][0]);op.value=o;s.append(op)}s.value=v;s.onchange=()=>{a[k]=s.value;draw()};line.append(s);
       const del=el('button','','−');del.setAttribute('aria-label','Убрать порцию');
       del.onclick=()=>{a.splice(k,1);if(!a.length)delete items[i];draw()};
       line.append(del);card.append(line);
@@ -58,7 +66,11 @@ async function start(){
   }catch(e){$('info').textContent=e.message}
 }
 $('who').onchange=pick;
-$('tools').onclick=()=>location.href='tools.html'+location.hash;
+const img=$('view').querySelector('img');
+$('photo').onclick=()=>{img.src='menu.jpg';img.className='';$('view').hidden=false;document.body.style.overflow='hidden'};
+$('close').onclick=()=>{$('view').hidden=true;document.body.style.overflow=''};
+img.onclick=()=>img.classList.toggle('big');
+$('tools').onclick=()=>location.href='tools.html?v=2'+location.hash;
 $('clear').onclick=()=>{items={};draw();note('Очищено. Нажмите «Сохранить», чтобы отменить заказ')};
 $('save').onclick=async()=>{
   const who=$('who').value;
