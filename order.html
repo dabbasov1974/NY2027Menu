@@ -23,7 +23,7 @@
 <div class="row2"><button id="addnums">Добавить в заказ</button><button id="noadd">Закрыть без добавления</button></div></div></div></div>
 <div id="all" hidden><button id="allclose" class="x" aria-label="Закрыть список заказов">✕</button><div class="scroll"></div></div>
 <div id="dishview" hidden><div class="box"><img alt=""><h2></h2><small></small><p></p><small class="by"></small><button class="wide">✕ Закрыть</button></div></div>
-<script src="menu.js?v=5"></script>
+<script src="menu.js?v=6"></script>
 <script>
 const EDIT=new URLSearchParams(location.search).get('edit');
 let S=null,items={};
@@ -74,7 +74,7 @@ function draw(){
     name.append(el('small','',en));
     name.onclick=()=>show(i);
     const add=el('button','','+');add.setAttribute('aria-label','Добавить порцию: '+ru);
-    add.onclick=()=>{a.push(opts?opts[0]:a[0]||'');items[i]=a;draw()};
+    add.onclick=()=>{a.push(opts?'':a[0]||'');items[i]=a;draw()};
     row.append(name,add);card.append(row);
     if(!opts&&a.length){
       const line=el('div','line'),del=el('button','','−'),plus=el('button','','+');
@@ -88,7 +88,7 @@ function draw(){
     }
     if(opts)a.forEach((v,k)=>{
       const line=el('div','line');
-      const s=el('select');for(const o of opts){const op=el('option','',P[o][0]);op.value=o;s.append(op)}s.value=base(v);s.onchange=()=>{a[k]=s.value+(mild(a[k])?'!':'');draw()};line.append(s);
+      const s=el('select');for(const o of ['',...opts]){const op=el('option','',o?P[o][0]:'Как в меню');op.value=o;s.append(op)}s.value=base(v);s.onchange=()=>{a[k]=s.value+(mild(a[k])?'!':'');draw()};line.append(s);
       if(canMild(i))line.append(mildBox(mild(v),on=>{a[k]=base(a[k])+(on?'!':'');draw()}));
       const del=el('button','','−');del.setAttribute('aria-label','Убрать порцию');
       del.onclick=()=>{a.splice(k,1);if(!a.length)delete items[i];draw()};
@@ -154,7 +154,7 @@ $('addnums').onclick=()=>{
   const n=($('nums').value.match(/\d+/g)||[]).map(Number),bad=n.filter(x=>x<1||x>D.length);
   if(!n.length)return $('numerr').textContent='Сначала напишите номера блюд';
   if(bad.length)return $('numerr').textContent='Нет блюда с номером '+bad.join(', ')+'. Исправьте и нажмите еще раз.';
-  for(const x of n){const i=x-1,o=D[i][2],a=items[i]=items[i]||[];a.push(o?o[0]:a[0]||'')}
+  for(const x of n){const i=x-1,o=D[i][2],a=items[i]=items[i]||[];a.push(o?'':a[0]||'')}
   $('nums').value='';shut();draw();window.scrollTo(0,0);
 };
 img.onclick=()=>img.classList.toggle('big');

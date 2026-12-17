@@ -4,7 +4,8 @@ const P={c:['Курица','Chicken'],p:['Свинина','Pork'],b:['Говяд
 const D=[['Пад тай','Thai Fried Noodles','cpbsf'],['Том ям','Tom Tum Kung','scpbf'],['Куриный суп на кокосовом молоке','Thai Chicken Soup In Coconut milk','cpbsf'],['Морепродукты с карри','Stir-Fried Seafood Curry','fcpbs'],['Жаркое с базиликом','Fried Basil Leave','cpbsf'],['Острый карри','Spicy Curry','cpbsf'],['Карри панаенг','Karng Phanaeng Curry','cpbsf'],['Массаман карри','Massaman Curry','cpbsf'],['Прозрачный суп','Clear Soup','cpbsf'],['Кайлан с хрустящей свининой','Stir Fry Kai Land And Crispy Pork','pcbsf'],['Говядина в устричном соусе','Beef With Oyster Sauce','bcpsf'],['Кисло-сладкое жаркое','Sour And Sweet Stir-Fry','cpbsf'],['Острый мясной фарш','Spicy Minced Pork, Beef or chicken','pbc'],['Рыба гриль','Grilled fish',''],['Жареная курица','Fried Chicken',''],['BBQ свинина или говядина','BBQ Pork or Beef','pb'],['BBQ креветки','BBQ Shrimp or Prawn',''],['BBQ кальмар','BBQ Squid',''],['Картофель фри','Fried Potato',''],['Рис','Steamed Rice','']];
 const MAIN={1:'s',2:'c',3:'f',9:'p',10:'b'};
 const NAMES=['Лиза','Настя','Наташа','Света','Дима','Женя','Тим'];
-const changed=(i,v)=>i in MAIN&&v!==MAIN[i];
+// пустой код = «Как в меню»: про ингредиент повару ничего не пишем
+const changed=(i,v)=>!!v&&i in MAIN&&v!==MAIN[i];
 // порция: код ингредиента, «!» на конце - сделать не острым
 const base=v=>v.replace('!',''),mild=v=>v.endsWith('!');
 const HOT=i=>i<18; // картофелю фри и рису галочка не нужна
