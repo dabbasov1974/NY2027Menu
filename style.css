@@ -12,9 +12,9 @@ button{font:inherit;color:#fff;background:#1c3157;border:1px solid #ffd77766;bor
 .line{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
 .line select{flex:1;background:#1c3157;color:#fff;border:1px solid #ffffff33;border-radius:8px;padding:8px;font:inherit}
 .line button{min-height:36px}
-footer{position:fixed;left:0;right:0;bottom:0;background:#0b1a33f2;border-top:1px solid #ffd77766;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+footer{position:fixed;left:0;right:0;bottom:0;background:#0b1a33f2;border-top:1px solid #ffd77766;padding:10px 30px calc(24px + env(safe-area-inset-bottom))}
 footer div{max-width:616px;margin:auto;display:flex;gap:8px}
-#save{flex:1;background:#ffd777;color:#0b1a33;font-weight:600;min-height:48px}
+#save{flex:1 1 0;background:#ffd777;color:#0b1a33;font-weight:600;min-height:48px}
 #note{text-align:center;font-size:13px;color:#b5d4f4;margin-bottom:6px;display:block}
 .chg{color:#ffd777;font-size:13px;margin-top:4px}
 button:disabled{opacity:.45}
@@ -26,7 +26,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(bg.svg)
 h1,h2,#info{text-shadow:0 1px 4px #000a}
 #info{color:#fff}
 #who{-webkit-appearance:none;appearance:none;width:100%;min-width:0;background:#14264a;color:#fff;border:2px solid #ffd777;border-radius:12px;padding:12px 16px;font-size:22px;font-weight:600;text-align:center;text-align-last:center}
-#clear{flex:none;padding:0 16px;white-space:nowrap}
+#clear{flex:1 1 0;white-space:nowrap}
+#me{width:100%;font-size:22px;font-weight:600;color:#fff;text-align:center;border:2px solid #ffd777;border-radius:12px;padding:12px 16px;background:#14264a}
+#me[hidden],#who[hidden]{display:none}
 .qty{flex:1;font-size:17px}
 .line button{min-width:44px}
 #view{position:fixed;inset:0;background:#000;z-index:10;display:flex;flex-direction:column}

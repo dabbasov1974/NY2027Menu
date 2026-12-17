@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Заказ ужина</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head><body>
 <h1>Заказ ужина</h1>
 <div id="dinner"></div>
@@ -11,11 +11,11 @@
 <div id="main" hidden>
 <button id="tools" class="wide" hidden>⚙ Tools</button>
 <button id="photo" class="wide">📷 Посмотреть фото меню</button>
-<div class="top"><select id="who" class="wide"><option value="">Выберите имя</option></select></div>
+<div class="top"><select id="who" class="wide"><option value="">Выберите имя</option></select><div id="me" hidden></div></div>
 <div id="list"></div>
 </div>
 <footer hidden><span id="note"></span><div><button id="clear">Очистить</button><button id="save" disabled>Сохранить заказ</button></div></footer>
-<div id="view" hidden><button id="close">✕ Закрыть</button><div><img alt="Меню шеф-повара" title="Нажмите, чтобы увеличить"></div></div>
+<div id="view" hidden><button id="close">✕ Закрыть фото меню</button><div><img alt="Меню шеф-повара" title="Нажмите, чтобы увеличить"></div></div>
 <div id="dishview" hidden><div class="box"><img alt=""><h2></h2><small></small><p></p><small class="by"></small><button class="wide">✕ Закрыть</button></div></div>
 <script src="menu.js?v=3"></script>
 <script>
@@ -23,7 +23,7 @@ const EDIT=new URLSearchParams(location.search).get('edit');
 let S=null,items={};
 for(const n of NAMES)$('who').append(el('option','',n));
 const total=()=>Object.values(items).reduce((n,a)=>n+a.length,0);
-const note=x=>$('note').textContent=x||'Выбрано порций: '+total();
+const note=x=>$('note').textContent=x||'Выбрано позиций: '+total();
 function draw(){
   $('list').textContent='';
   D.forEach(([ru,en,opts],i)=>{
@@ -80,13 +80,17 @@ if(sp)$('dinner').textContent='Ужин '+sp[1]+'.'+sp[2]+'.'+sp[3];
 async function start(){
   try{
     S=await api('state');
-    $('who').value=NAMES.includes(EDIT)?EDIT:'';
+    // старый скрипт не присылает me - тогда список имен, как раньше
+    const auto=S.me!==undefined,choose=!auto||S.admin;
+    $('who').value=choose&&NAMES.includes(EDIT)?EDIT:auto&&NAMES.includes(S.me)?S.me:'';
+    $('who').hidden=!choose;$('me').hidden=choose;
+    $('me').textContent=S.me||'Вас нет в списке. Напишите Диме, ваш ID: '+S.uid;
     pick();
     $('tools').hidden=!S.admin;
     $('dinner').textContent=!S.session?'Заказ еще не открыт':'Ужин '+S.date+(S.open?'':' - прием заказов закрыт');
     $('info').hidden=true;$('main').hidden=false;document.querySelector('footer').hidden=false;
     loadDishes();
-    $('save').disabled=!S.session||(!S.open&&!S.admin);
+    $('save').disabled=!S.session||(!S.open&&!S.admin)||(!choose&&!S.me);
   }catch(e){$('info').textContent=e.message}
 }
 $('who').onchange=pick;

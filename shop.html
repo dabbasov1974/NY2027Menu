@@ -11,7 +11,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 :root{color-scheme:light}
-input,textarea{caret-color:#007aff;-webkit-user-select:text;user-select:text}
+input,textarea{caret-color:#000;-webkit-user-select:text;user-select:text}
 body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#0f4f46;font:16px/1.25 -apple-system,system-ui,sans-serif;color:#2b2a26}
 .head{text-align:center;padding:0 10px 4px;color:#f3e7bd}
 .garland{height:34px;margin:0 -10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='34'%3E%3Cpath d='M0 6Q40 36 80 8Q120 36 160 6' fill='none' stroke='%23c9a227' stroke-width='1.5'/%3E%3Cellipse cx='20' cy='22' rx='5' ry='7' fill='%23ff6b5e'/%3E%3Cellipse cx='40' cy='26' rx='5' ry='7' fill='%23f6d77a'/%3E%3Cellipse cx='62' cy='21' rx='5' ry='7' fill='%237fd3ff'/%3E%3Cellipse cx='100' cy='26' rx='5' ry='7' fill='%237fd3ff'/%3E%3Cellipse cx='120' cy='27' rx='5' ry='7' fill='%23ff6b5e'/%3E%3Cellipse cx='140' cy='22' rx='5' ry='7' fill='%23f6d77a'/%3E%3C/svg%3E") repeat-x center top}
@@ -20,7 +20,16 @@ body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#0f
 .who{font:700 25px/1.2 Caveat,cursive}
 .draft .n{color:#6e1f3a}
 .r.draft .s{margin-left:6px}
-#save{background:#6e1f3a;border-color:#6e1f3a;color:#fff;font-weight:700}
+#remind.off{color:#9a978c}
+#save:disabled{background:#d9d5c6;border-color:#d9d5c6;color:#85827a;opacity:1}
+.gone .n{text-decoration:line-through;color:#8a877c}
+#save{min-height:62px;background:#6e1f3a;border-color:#6e1f3a;color:#fff;font-weight:700}
+#datetext{font:700 23px/1.1 Caveat,cursive}
+.hint{font-size:13px;color:#6e1f3a;margin:8px 0 4px}
+#multibox .hint{margin-top:0}
+#onehint+.add{margin-top:0}
+.warn{font-weight:700;text-align:center;margin-bottom:-4px}
+#multibox{margin-bottom:10px}
 .teeth{flex:none;height:12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='12'%3E%3Cpath d='M0 12L10 0L20 12Z' fill='%23e8c14d'/%3E%3Cpath d='M6 12L10 6L14 12Z' fill='%230f4f46'/%3E%3C/svg%3E") repeat-x}
 main{background:#fdf6e3;flex:1;padding:8px 12px 20px}
 .teeth.down{flex:none;transform:scaleY(-1);height:12px;margin-bottom:8px}
@@ -40,7 +49,9 @@ button:disabled{opacity:.45}
 textarea{width:100%;border:1.5px solid #c9a227;border-radius:10px;background:#fff;color:#2b2a26;padding:8px 10px;font:inherit;resize:vertical}
 input,select{border:1.5px solid #c9a227;background:#fff;color:#2b2a26;padding:8px 10px;height:44px;min-width:0;width:100%;-webkit-appearance:none;appearance:none}
 .add{display:flex;gap:6px;margin-top:10px}
-.add .q{width:84px;flex:none;text-align:center}
+.add .q{width:66px;flex:none;text-align:center;padding:8px 2px}
+#add{width:48px;height:44px;margin:0;flex:none;padding:0}
+#add:not(.ic){font:400 30px/1 -apple-system,system-ui,sans-serif}
 .empty{text-align:center;color:#6d6a60;padding:18px 0}
 .datebox{position:relative;height:44px;margin-top:8px;border:1.5px solid #c9a227;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;overflow:hidden}
 .datebox input{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0}
@@ -58,20 +69,29 @@ label.chk input{width:20px;height:20px;-webkit-appearance:auto;appearance:auto}
 main{display:flex;flex-direction:column}
 #v-list{flex:1;display:flex;flex-direction:column}
 #totools{margin-top:auto}
+#go{margin-bottom:8px}
+#mine{margin-top:8px}
 .names{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
 </style></head><body>
 <div class="head"><div class="garland"></div><h1 id="title">Список покупок</h1><div class="sub" id="sub">Загрузка...</div><div class="who" id="who"></div></div>
 <div class="teeth"></div>
 <main>
 <section id="v-list" hidden>
+  <div id="multibox">
+    <div class="hint">Напишите через запятую или продиктуйте, говоря «запятая» между товарами</div>
+    <textarea id="multi" rows="3" placeholder="яблоки 2 кг, вода 20 бутылок, виски одна бутылка" aria-label="Список покупок текстом"></textarea>
+    <button id="addmulti">↓ Добавить описание в список ↓</button>
+  </div>
   <div id="mine"></div>
+  <div class="hint" id="onehint">Можно добавлять по одному: товар, количество и «+»</div>
   <form class="add" id="addform">
     <input id="name" placeholder="Что купить?" maxlength="80" autocomplete="off" aria-label="Что купить">
     <input id="qty" class="q" type="number" inputmode="numeric" min="1" max="9999" placeholder="Кол." aria-label="Количество">
+    <button type="button" id="add" aria-label="Добавить">+</button>
   </form>
-  <button id="add">+ Добавить</button>
-  <button id="save" hidden></button>
-  <button id="go" class="main">Я в магазине</button>
+  <div class="hint warn" id="remind">Не забудьте записать изменения в списке, иначе другие его не увидят</div>
+  <button id="save"></button>
+  <button id="go" class="main">Я в магазине - чек лист</button>
   <button id="totools" hidden>Tools</button>
 </section>
 <section id="v-store" hidden><div id="all"></div><button class="back">← К моему списку</button></section>
@@ -103,17 +123,85 @@ main{display:flex;flex-direction:column}
 </div></div>
 <div id="msg" hidden></div>
 <script>
+// разбор одной позиции: мера уходит в название через запятую, число - в количество
+function words_(t) {
+  const N = { один: 1, одна: 1, одно: 1, одну: 1, два: 2, две: 2, три: 3, четыре: 4, пять: 5, шесть: 6, семь: 7, восемь: 8, девять: 9, десять: 10,
+    одиннадцать: 11, двенадцать: 12, тринадцать: 13, четырнадцать: 14, пятнадцать: 15, шестнадцать: 16, семнадцать: 17, восемнадцать: 18, девятнадцать: 19,
+    двадцать: 20, тридцать: 30, сорок: 40, пятьдесят: 50, шестьдесят: 60, семьдесят: 70, восемьдесят: 80, девяносто: 90, сто: 100,
+    двести: 200, триста: 300, четыреста: 400, пятьсот: 500, шестьсот: 600, семьсот: 700, восемьсот: 800, девятьсот: 900, полтора: 1.5, полторы: 1.5 };
+  const out = [];
+  let sum = 0, last = 0;
+  const flush = () => { if (sum) out.push(String(sum).replace('.', ',')); sum = 0; last = 0; };
+  t.replace(/(^| )пол[- ]?(кило|килограмма|литра)(?= |$)/gi, (m, a, u) => a + '0,5 ' + (/^к/i.test(u) ? 'кг' : 'л'))
+    .split(' ').forEach(w => {
+      const k = w.toLowerCase().replace(/ё/g, 'е');
+      const v = Object.prototype.hasOwnProperty.call(N, k) ? N[k] : 0;
+      if (!v) { flush(); out.push(w); return; }
+      if (sum && v >= last) flush();
+      sum += v; last = v;
+    });
+  flush();
+  return out.join(' ');
+}
+const UNITS_ = [['кг', 'килограмм[а-я]*|кило|кг'], ['г', 'грамм[а-я]*|гр|г'], ['мл', 'миллилитр[а-я]*|мл'], ['л', 'литр[а-я]*|л'],
+  ['шт', 'штук[а-я]*|шт'], ['бут', 'бутыл[а-я]+|бут'], ['уп', 'упаков[а-я]+|уп'], ['пач', 'пач[а-я]+|пач'], ['бан', 'банк[аиуе]|банок|баночк[а-я]+|баночек|бан'],
+  ['пак', 'пакет[а-я]*|пак'], ['кор', 'коробк[а-я]+|коробок|коробочк[а-я]+|коробочек|кор'], ['ящ', 'ящик[а-я]*|ящ'], ['бл', 'блок(?:а|ов)?|бл'],
+  ['рул', 'рулон[а-я]*|рул'], ['пуч', 'пучок|пучк[а-я]+|пуч'], ['тюб', 'тюбик[а-я]*|тюб'], ['дес', 'десят(?:ок|ка|ков)|дес']];
+function item_(line) {
+  let t = words_(String(line).replace(/\s+/g, ' ').trim()
+    .replace(/^([-–—•*✓☐]|\d{1,2}[.)](?!\d))\s*/, '').replace(/[.!]+$/, '').trim());
+  t = t.replace(/(^| )десяток(?= |$)/i, (m, a) => /\d $/.test(t.slice(0, t.toLowerCase().indexOf('десяток'))) ? m : a + '1 десяток');
+  const all = UNITS_.map(u => u[1]).join('|');
+  const found = [];
+  const re = new RegExp('(^|[\\s\\-–—:=(])(\\d{1,4}(?:[.,]\\d+)?)\\s*(' + all + ')(?![а-яёa-z])\\.?\\)?', 'gi');
+  let rest = t.replace(re, (m, pre, num, word) => {
+    const u = UNITS_.find(x => new RegExp('^(?:' + x[1] + ')$', 'i').test(word))[0];
+    found.push({ num, u });
+    return ' ';
+  });
+  if (!found.length) return count_(t);
+  rest = rest.replace(/\s+/g, ' ').replace(/^[\s\-–—:=,]+|[\s\-–—:=,]+$/g, '');
+  if (!/[a-zа-яё]/i.test(rest)) return { name: '', qty: '1' };
+  const isMeasure = x => ['кг', 'г', 'л', 'мл'].indexOf(x.u) >= 0;
+  const measure = found.find(isMeasure);
+  const pack = found.find(x => !isMeasure(x) && /^\d+$/.test(x.num));
+  const make = (name, parts, qty) => ({ name: [name].concat(parts).join(', ').slice(0, 80), qty: String(Math.max(1, Number(qty))) });
+  const vol = measure ? [measure.num + ' ' + measure.u] : [];
+  if (pack) return make(rest, vol.concat(pack.u === 'шт' && measure ? [] : [pack.u]), pack.num);
+  const f = count_(rest);
+  if (!measure) return make(f.name, [], f.qty);
+  if (f.counted) return make(f.name, vol, f.qty);
+  if (/^\d+$/.test(measure.num)) return make(f.name, [measure.u], measure.num);
+  return make(f.name, vol, 1);
+}
+function count_(line) {
+  let t = line.replace(/\s+/g, ' ').trim(), n = 1, m;
+  if ((m = t.match(/^(.*?)\s*(?:[-–—:=]\s*|\s[xх×*]\s*)(\d{1,4})$/i)) ||
+      (m = t.match(/^(.*?[^\d\s.,])\s+(\d{1,4})$/))) {
+    t = m[1]; n = Number(m[2]);
+  } else if ((m = t.match(/^(\d{1,4})\s*(?:[xх×*]\s*|\s)(.+)$/i))) {
+    t = m[2]; n = Number(m[1]);
+  }
+  return { name: t.trim().slice(0, 80), qty: String(Math.max(1, n)), counted: !!m };
+}
+
 const API='https://script.google.com/macros/s/AKfycby8DU2IKUpdWuYxL8V3OnfpPDGwi6Jwa4z7tK6lZQP7PX8ZuJPaDIyBdfl1WhZXU8AL/exec';
 const tg=window.Telegram&&Telegram.WebApp;if(tg){tg.ready();tg.expand()}
 const $=id=>document.getElementById(id);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 const FEMALE=['Лиза','Настя','Наташа','Света'];
 const picked=new Set();
+// дата и номер списка из кнопки в сообщении; иначе - дата прошлого открытия
+const link=/^l(\d+)_(\d\d)(\d\d)(\d{4})$/.exec((tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||'');
+let pin=link?{view:Number(link[1]),viewDate:link[2]+'.'+link[3]+'.'+link[4]}:null;
+let hint=pin?pin.viewDate:'';
+if(!hint){try{hint=localStorage.getItem('shopDate')||''}catch(e){}}
+if(hint){$('sub').textContent='на '+hint;$('who').textContent='Загрузка...'}
 let S=null,view='list',ver=0,busy=0,editing=null,timer;
 const pending={};
 function say(t){$('msg').textContent=t;$('msg').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('msg').hidden=true,3500)}
 async function api(action,data){
-  const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({action,initData:tg?tg.initData:'',list:S&&S.list},data))});
+  const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({action,initData:tg?tg.initData:'',list:S&&S.list},pin,data))});
   const j=await r.json();if(!j.ok)throw new Error(j.error);return j;
 }
 // изменение: ждем ответ и показываем свежий список
@@ -126,7 +214,7 @@ async function run(action,data){
 // фоновое обновление: устаревший ответ не должен затирать новые галки
 async function poll(){
   if(busy)return;const v=ver;
-  try{const j=await api('shopState');if(v===ver&&!busy){S=j;draw()}}catch(e){if(!S){$('sub').textContent=e.message}}
+  try{const j=await api('shopState');if(v===ver&&!busy){S=j;draw()}}catch(e){if(!S){$('sub').textContent=e.message;$('who').textContent=''}}
 }
 function show(v){view=v;draw();scrollTo(0,0);if(v!=='list'||!S)poll()}
 const label=i=>i.name+' · '+i.qty;
@@ -135,6 +223,13 @@ function openEdit(i){
   editing=i;$('e-name').value=i.name;$('e-qty').value=i.qty;
   $('e-dept').replaceChildren(...S.depts.map(d=>el('option','',d)));$('e-dept').value=i.dept;$('e-dept').hidden=view!=='tools';
   $('modal').hidden=false;
+}
+function strike(i){const id=String(i.id);if(saving)return;removed.has(id)?removed.delete(id):removed.add(id);keep();draw()}
+function mineRow(i){
+  const r=row(i),gone=removed.has(String(i.id)),e=r.children[1],x=r.lastChild;
+  x.onclick=ev=>{ev.stopPropagation();strike(i)};
+  if(gone){r.classList.add('gone');x.textContent='↺';x.setAttribute('aria-label','Вернуть: '+i.name);e.style.visibility='hidden';r.onclick=null}
+  return r;
 }
 function row(i){
   const r=el('div','r');r.append(el('span','n',label(i)));
@@ -153,6 +248,7 @@ async function check(i,on){
 }
 function draw(){
   if(!S)return;
+  if(!pin&&S.date){try{localStorage.setItem('shopDate',S.date)}catch(e){}}
   const need=S.list&&!S.me;
   const v=need?'who':view;
   ['list','store','tools','who'].forEach(n=>$('v-'+n).hidden=n!==v);
@@ -163,13 +259,17 @@ function draw(){
   $('who').textContent=v==='list'?S.me||'':'';
   $('totools').hidden=!S.admin;
   $('bulk').hidden=$('parse').hidden=!S.list;
-  $('addform').hidden=$('add').hidden=$('go').hidden=!S.list;
+  $('addform').hidden=$('add').hidden=$('go').hidden=$('multibox').hidden=!S.list;
   if(need){$('names').replaceChildren(...S.names.map(n=>{const b=el('button','',n);b.onclick=()=>run('shopIam',{who:n});return b}));return}
   loadDraft();
   const mine=sorted(S.items.filter(i=>i.who===S.me));
-  $('mine').replaceChildren(...mine.map(row),...(S.list?draft.map(draftRow):[]));
-  $('save').hidden=!S.list||!draft.length;$('save').disabled=saving;
-  $('save').textContent=saving?'Записываю...':'Записать список ('+draft.length+')';
+  for(const id of [...removed])if(!mine.some(i=>String(i.id)===id))removed.delete(id);
+  const changes=draft.length+removed.size;
+  $('mine').replaceChildren(...mine.map(mineRow),...(S.list?draft.map(draftRow):[]));
+  $('remind').hidden=$('save').hidden=!S.list;
+  $('remind').classList.toggle('off',!changes);$('onehint').hidden=!S.list;$('save').disabled=saving||!changes;
+  const counts=[draft.length&&draft.length+' новых',removed.size&&removed.size+' удаленных'].filter(Boolean).join(', ');
+  $('save').textContent=saving?'Записываю...':'Записать изменения в списке'+(counts?' ('+counts+')':'');
   if(S.list&&!mine.length&&!draft.length)$('mine').append(el('div','empty','Вы пока ничего не добавили'));
   const all=[];
   S.depts.forEach(d=>{
@@ -206,16 +306,24 @@ function drawPop(){
 }
 // черновик лежит в телефоне, в таблицу уходит одним запросом по кнопке «Записать»
 let draft=[],draftKey='',batch='',saving=false;
+const removed=new Set();   // зачеркнутые, но еще не записанные удаления
 function loadDraft(){
-  const k='shopDraft:'+S.me;if(k===draftKey)return;
-  draftKey=k;draft=[];batch='';
-  try{const d=JSON.parse(localStorage.getItem(k));if(d){draft=d.items||[];batch=d.batch||''}}catch(e){}
+  const k='shopDraft:'+S.me+(pin?':'+S.list:'');if(k===draftKey)return;
+  draftKey=k;draft=[];batch='';removed.clear();
+  try{const d=JSON.parse(localStorage.getItem(k));if(d){draft=d.items||[];batch=d.batch||'';(d.removed||[]).forEach(x=>removed.add(x))}}catch(e){}
 }
-function keep(){try{localStorage.setItem(draftKey,JSON.stringify({items:draft,batch}))}catch(e){}}
+function keep(){try{localStorage.setItem(draftKey,JSON.stringify({items:draft,batch,removed:[...removed]}))}catch(e){}}
 function add(){
   const name=$('name').value.trim();if(!name){say('Напишите, что купить');$('name').focus();return false}
   draft.push({name,qty:Math.min(9999,Math.max(1,Math.round(Number($('qty').value))||1))});batch='';keep();
-  $('name').value='';$('qty').value='';draw();$('name').focus();return true;
+  $('name').value='';$('qty').value='';draw();$('name').blur();$('qty').blur();return true;
+}
+function addMulti(){
+  const found=$('multi').value.replace(/[ ,]*запятая[ ,]*/gi,', ').split(/\n|;|,(?!\d)/)
+    .map(item_).filter(f=>/[a-zа-яё]/i.test(f.name)).slice(0,80);
+  if(!found.length){say('Напишите, что купить');$('multi').focus();return}
+  found.forEach(f=>draft.push({name:f.name,qty:Math.min(9999,Number(f.qty))}));batch='';keep();
+  $('multi').value='';draw();
 }
 function draftRow(f,n){
   const r=el('div','r draft');r.append(el('span','n',label(f)),el('span','s','не записано'));
@@ -227,14 +335,16 @@ function draftRow(f,n){
 }
 async function save(){
   if($('name').value.trim())add();
-  if(!draft.length||saving)return;
+  if($('multi').value.trim())addMulti();
+  if((!draft.length&&!removed.size)||saving)return;
   saving=true;batch=batch||String(Date.now())+Math.random().toString(36).slice(2,6);keep();draw();
-  const sent=draft.length;
-  if(await run('shopBatch',{items:draft.slice(0,sent),batch})){draft.splice(0,sent);batch='';keep();say('Записано: '+sent)}
+  const sent=draft.length,gone=[...removed];
+  if(await run('shopBatch',{items:draft.slice(0,sent),remove:gone,batch})){draft.splice(0,sent);gone.forEach(id=>removed.delete(id));batch='';keep()}
   else poll();
   saving=false;draw();
 }
 $('save').onclick=save;
+$('addmulti').onclick=addMulti;
 $('add').onclick=add;
 $('addform').onsubmit=e=>{e.preventDefault();add()};
 $('qty').onkeydown=$('name').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
@@ -243,7 +353,7 @@ $('totools').onclick=()=>show('tools');
 document.querySelectorAll('.back').forEach(b=>b.onclick=()=>show('list'));
 const close=()=>{$('modal').hidden=true;editing=null};
 $('e-close').onclick=close;
-$('e-del').onclick=()=>{const i=editing;if(confirm('Удалить «'+i.name+'»?')){close();run('shopDel',{id:i.id})}};
+$('e-del').onclick=()=>{const i=editing;if(view==='list'){close();if(!removed.has(String(i.id)))strike(i);return}if(confirm('Удалить «'+i.name+'»?')){close();run('shopDel',{id:i.id})}};
 $('edit').onsubmit=async e=>{e.preventDefault();
   if(await run('shopEdit',{id:editing.id,name:$('e-name').value,qty:$('e-qty').value,dept:$('e-dept').value}))close()};
 function sync(){const v=$('date').value;$('datetext').textContent=v?v.split('-').reverse().join('.'):'Выберите дату';$('new').disabled=!v}
@@ -253,7 +363,7 @@ const newDate=()=>$('date').value.split('-').reverse().join('.');
 async function create(){
   const carry=unbought().filter(i=>picked.has(i.id)).map(i=>i.id);
   $('new').disabled=$('create').disabled=true;
-  if(await run('shopNew',{date:newDate(),notify:$('notify').checked,carry})){$('date').value='';picked.clear();$('pop').hidden=true}
+  if(await run('shopNew',{date:newDate(),notify:$('notify').checked,carry})){pin=null;$('date').value='';picked.clear();$('pop').hidden=true}
   $('create').disabled=false;sync();
 }
 $('new').onclick=()=>{
