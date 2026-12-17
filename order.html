@@ -3,15 +3,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Заказ ужина</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head><body>
 <h1>Заказ ужина</h1>
 <div id="dinner"></div>
+<div class="top" hidden><select id="who" aria-label="Имя"><option value="">Выберите имя</option></select><div id="me" hidden></div></div>
 <div id="info">Загрузка...</div>
 <div id="main" hidden>
 <button id="tools" class="wide" hidden>⚙ Tools</button>
 <button id="photo" class="wide">📷 Посмотреть фото меню</button>
-<div class="top"><select id="who" class="wide"><option value="">Выберите имя</option></select><div id="me" hidden></div></div>
 <div id="list"></div>
 </div>
 <footer hidden><span id="note"></span><div><button id="clear">Очистить</button><button id="save" disabled>Сохранить заказ</button></div></footer>
@@ -77,6 +77,7 @@ const loadDishes=()=>{const s=document.createElement('script');s.src='dishes.js?
 // дата из кнопки в группе видна сразу, еще до загрузки
 const sp=/^d(\d\d)(\d\d)(\d{4})$/.exec(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param||'');
 if(sp)$('dinner').textContent='Ужин '+sp[1]+'.'+sp[2]+'.'+sp[3];
+else try{$('dinner').textContent=localStorage.getItem('dinner')||''}catch(e){}
 async function start(){
   try{
     S=await api('state');
@@ -88,7 +89,8 @@ async function start(){
     pick();
     $('tools').hidden=!S.admin;
     $('dinner').textContent=!S.session?'Заказ еще не открыт':'Ужин '+S.date+(S.open?'':' - прием заказов закрыт');
-    $('info').hidden=true;$('main').hidden=false;document.querySelector('footer').hidden=false;
+    try{localStorage.setItem('dinner',S.session?'Ужин '+S.date:'')}catch(e){}
+    $('info').hidden=true;document.querySelector('.top').hidden=false;$('main').hidden=false;document.querySelector('footer').hidden=false;
     loadDishes();
     $('save').disabled=!S.session||(!S.open&&!S.admin)||(!choose&&!S.me);
   }catch(e){$('info').textContent=e.message}

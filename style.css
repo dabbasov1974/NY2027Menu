@@ -25,9 +25,9 @@ html{background:#1d1245}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(bg.svg) center bottom/cover no-repeat}
 h1,h2,#info{text-shadow:0 1px 4px #000a}
 #info{color:#fff}
-#who{-webkit-appearance:none;appearance:none;width:100%;min-width:0;background:#14264a;color:#fff;border:2px solid #ffd777;border-radius:12px;padding:12px 16px;font-size:22px;font-weight:600;text-align:center;text-align-last:center}
+#who{-webkit-appearance:none;appearance:none;background:#14264a;color:#fff;border:2px solid #ffd777;border-radius:12px;padding:8px 28px;min-height:44px;font:600 22px/1.2 system-ui,-apple-system,sans-serif;text-align:center;text-align-last:center}
 #clear{flex:1 1 0;white-space:nowrap}
-#me{width:100%;font-size:22px;font-weight:600;color:#fff;text-align:center;border:2px solid #ffd777;border-radius:12px;padding:12px 16px;background:#14264a}
+#me{font-size:22px;font-weight:600;color:#fff;text-shadow:0 1px 4px #000a}
 #me[hidden],#who[hidden]{display:none}
 .qty{flex:1;font-size:17px}
 .line button{min-width:44px}
@@ -51,3 +51,6 @@ h1,h2,#info{text-shadow:0 1px 4px #000a}
 #dishview p{margin:8px 0;font-size:17px}
 #dishview .by{font-size:11px;opacity:.7;margin-bottom:8px}
 #dishview button{min-height:48px;margin:0}
+
+.top{display:flex;justify-content:center;text-align:center;margin:0 0 12px}
+.top[hidden]{display:none}
