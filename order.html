@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Заказ ужина</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head><body>
 <h1>Заказ ужина</h1>
 <div id="dinner"></div>
@@ -16,7 +16,10 @@
 <div id="list"></div>
 </div>
 <footer hidden><span id="note"></span><div><button id="clear">Очистить</button><button id="save" disabled>Сохранить</button></div></footer>
-<div id="view" hidden><button id="close">✕ Закрыть фото меню</button><div><img alt="Меню шеф-повара" title="Нажмите, чтобы увеличить"></div></div>
+<div id="view" hidden><button id="close" aria-label="Закрыть фото меню">✕</button><div class="scroll"><img alt="Меню шеф-повара" title="Нажмите, чтобы увеличить">
+<div class="enter"><label for="nums">Напишите номера блюд через запятую. Основной ингредиент можно выбрать потом в списке.</label>
+<input id="nums" inputmode="decimal" autocomplete="off" placeholder="Например: 1, 3, 3, 7"><small>Повтор номера добавляет порцию</small><small id="numerr"></small>
+<button id="addnums" class="wide">Добавить в заказ</button><button id="noadd" class="wide">Закрыть без добавления</button></div></div></div>
 <div id="dishview" hidden><div class="box"><img alt=""><h2></h2><small></small><p></p><small class="by"></small><button class="wide">✕ Закрыть</button></div></div>
 <script src="menu.js?v=3"></script>
 <script>
@@ -126,8 +129,17 @@ async function start(){
 }
 $('who').onchange=pick;
 const img=$('view').querySelector('img');
-$('photo').onclick=()=>{img.src='menu.jpg';img.className='';$('view').hidden=false;document.body.style.overflow='hidden'};
-$('close').onclick=()=>{$('view').hidden=true;document.body.style.overflow=''};
+$('photo').onclick=()=>{img.src='menu.jpg';img.className='';$('numerr').textContent='';$('view').querySelector('.enter').hidden=!may||$('list').hidden;$('view').hidden=false;document.body.style.overflow='hidden'};
+const shut=()=>{$('nums').blur();$('view').hidden=true;document.body.style.overflow=''};
+$('close').onclick=shut;
+$('noadd').onclick=()=>{$('nums').value='';shut()};
+$('addnums').onclick=()=>{
+  const n=($('nums').value.match(/\d+/g)||[]).map(Number),bad=n.filter(x=>x<1||x>D.length);
+  if(!n.length)return $('numerr').textContent='Сначала напишите номера блюд';
+  if(bad.length)return $('numerr').textContent='Нет блюда с номером '+bad.join(', ')+'. Исправьте и нажмите еще раз.';
+  for(const x of n){const i=x-1,o=D[i][2];(items[i]=items[i]||[]).push(o&&o[0]||'')}
+  $('nums').value='';shut();draw();window.scrollTo(0,0);
+};
 img.onclick=()=>img.classList.toggle('big');
 $('tools').onclick=()=>location.href='tools.html?v=4'+location.hash;
 $('clear').onclick=()=>{items={};draw();note()};
