@@ -23,7 +23,7 @@
 <div class="row2"><button id="addnums">Добавить в заказ</button><button id="noadd">Закрыть без добавления</button></div></div></div></div>
 <div id="all" hidden><button id="allclose" class="x" aria-label="Закрыть список заказов">✕</button><div class="scroll"></div></div>
 <div id="dishview" hidden><div class="box"><img alt=""><h2></h2><small></small><p></p><small class="by"></small><button class="wide">✕ Закрыть</button></div></div>
-<script src="menu.js?v=4"></script>
+<script src="menu.js?v=5"></script>
 <script>
 const EDIT=new URLSearchParams(location.search).get('edit');
 let S=null,items={};
@@ -174,7 +174,7 @@ $('who-all').onclick=async()=>{
 };
 $('allclose').onclick=()=>{$('all').hidden=true;document.body.style.overflow=''};
 // Tools открывается на том же ужине, что и на экране
-$('tools').onclick=()=>location.href='tools.html?v=7'+(S&&S.session?'&s='+S.session:'')+location.hash;
+$('tools').onclick=()=>location.href='tools.html?v=8'+(S&&S.session?'&s='+S.session:'')+location.hash;
 $('clear').onclick=()=>{items={};draw();note()};
 $('save').onclick=async()=>{
   const who=$('who').value;
