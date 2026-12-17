@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tools</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=13">
 </head><body>
 <h1>Tools</h1>
 <button id="back" class="wide">← К меню</button>
@@ -22,7 +22,7 @@
 <div class="datebox"><span id="datetext">Выберите дату</span><input id="date" type="date" aria-label="Дата ужина"></div>
 <button id="new" class="wide" disabled>Новый ужин</button>
 </div>
-<script src="menu.js?v=3"></script>
+<script src="menu.js?v=4"></script>
 <script>
 let S=null;
 const ask=q=>new Promise(r=>tg.showConfirm?tg.showConfirm(q,r):r(confirm(q)));
@@ -30,6 +30,12 @@ const chefText=()=>{
   const all={};for(const o of S.orders)for(const i in o.items)(all[i]=all[i]||[]).push(...o.items[i]);
   return chefLines(all).join('\n');
 };
+// пометку для повара выделяем красным
+function row(l){
+  const [x,y]=l.split(' - NOT SPICY'),d=el('div','',x);
+  if(y!==undefined)d.append(el('span','ns',' - NOT SPICY'));
+  return d;
+}
 function draw(){
   $('main').hidden=false;
   $('info').textContent=!S.session?'Ужинов еще не было':'Ужин '+S.date+(S.open?' - прием открыт':' - прием закрыт')+'. Заказов: '+S.orders.length;
@@ -38,15 +44,15 @@ function draw(){
   $('sess').value=S.shown;$('sess').hidden=S.history.length<2;
   $('chef').textContent='';
   const t=chefText();
-  for(const l of (t||'Пока пусто').split('\n'))$('chef').append(el('div','',l));
+  for(const l of (t||'Пока пусто').split('\n'))$('chef').append(row(l));
   $('copy').disabled=!t;
   $('orders').textContent='';
   for(const o of S.orders){
     const card=el('div','dish');card.append(el('b','',o.who));
-    for(const l of orderLines(o.items))card.append(el('div','',l));
+    for(const l of orderLines(o.items))card.append(row(l));
     {
       const act=el('div','act'),ed=el('button','','Исправить'),rm=el('button','','Удалить');
-      ed.onclick=()=>location.href='order.html?v=4&s='+S.shown+'&edit='+encodeURIComponent(o.who)+location.hash;
+      ed.onclick=()=>location.href='order.html?v=5&s='+S.shown+'&edit='+encodeURIComponent(o.who)+location.hash;
       rm.onclick=async()=>{if(await ask('Удалить заказ: '+o.who+'?'))run('remove',{who:o.who,show:S.shown})};
       act.append(ed,rm);card.append(act);
     }
@@ -65,7 +71,7 @@ async function run(action,data){
   if(S)draw();
   if(err)$('info').textContent=err;
 }
-$('back').onclick=()=>location.href='order.html?v=4'+location.hash;
+$('back').onclick=()=>location.href='order.html?v=5'+location.hash;
 $('sess').onchange=()=>run('admin',{show:+$('sess').value});
 $('refresh').onclick=()=>run('admin',{show:S&&S.shown});
 $('toggle').onclick=async()=>{

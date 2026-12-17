@@ -5,6 +5,9 @@ const D=[['Пад тай','Thai Fried Noodles','cpbsf'],['Том ям','Tom Tum 
 const MAIN={1:'s',2:'c',3:'f',9:'p',10:'b'};
 const NAMES=['Лиза','Настя','Наташа','Света','Дима','Женя','Тим'];
 const changed=(i,v)=>i in MAIN&&v!==MAIN[i];
+// порция: код ингредиента, «!» на конце - сделать не острым
+const base=v=>v.replace('!',''),mild=v=>v.endsWith('!');
+const HOT=i=>i<18; // картофелю фри и рису галочка не нужна
 const $=id=>document.getElementById(id);
 const tg=window.Telegram&&Telegram.WebApp;
 if(tg){tg.ready();tg.expand()}
@@ -21,22 +24,23 @@ async function api(action,data){
 function chefLines(items){
   return Object.keys(items).sort((a,b)=>a-b).flatMap(i=>{
     const en=D[i][1],n={};for(const v of items[i])n[v]=(n[v]||0)+1;
-    return Object.entries(n).map(([v,q])=>{
+    return Object.entries(n).map(([k,q])=>{
+      const v=base(k);
       let x='';
       if(v&&v!==MAIN[i]){
         const ing=P[v][1].toLowerCase(),main=MAIN[i]&&P[MAIN[i]][1];
         x=main&&en.toLowerCase().includes(main.toLowerCase())?' ('+ing+' instead of '+main.toLowerCase()+')':' (with '+ing+')';
       }
-      return (+i+1)+'. '+en+x+' x'+q;
+      return (+i+1)+'. '+en+x+' x'+q+(mild(k)?' - NOT SPICY':'');
     });
   });
 }
 // строки одного блюда: items = ['c','p',...] - по элементу на порцию
 function dishLines(i,items){
   const [ru,en]=D[i],n={};for(const v of items)n[v]=(n[v]||0)+1;
-  return Object.entries(n).map(([v,q])=>{
-    const p=v&&!(i in MAIN);
-    return (+i+1)+'. '+ru+(p?', '+P[v][0].toLowerCase():'')+' x'+q+' ('+en+(p?', '+P[v][1]:'')+')'+(changed(i,v)?' - main ingredient change: '+P[v][1]:'');
+  return Object.entries(n).map(([k,q])=>{
+    const v=base(k),p=v&&!(i in MAIN);
+    return (+i+1)+'. '+ru+(p?', '+P[v][0].toLowerCase():'')+' x'+q+' ('+en+(p?', '+P[v][1]:'')+')'+(changed(i,v)?' - main ingredient change: '+P[v][1]:'')+(mild(k)?' - NOT SPICY':'');
   });
 }
 const orderLines=items=>Object.keys(items).sort((a,b)=>a-b).flatMap(i=>dishLines(i,items[i]));
