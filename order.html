@@ -90,7 +90,9 @@ async function start(){
     $('tools').hidden=!S.admin;
     $('dinner').textContent=!S.session?'Заказ еще не открыт':'Ужин '+S.date+(S.open?'':' - прием заказов закрыт');
     try{localStorage.setItem('dinner',S.session?'Ужин '+S.date:'')}catch(e){}
-    $('info').hidden=true;document.querySelector('.top').hidden=false;$('main').hidden=false;document.querySelector('footer').hidden=false;
+    $('info').hidden=true;document.querySelector('.top').hidden=false;$('main').hidden=false;
+    // прием закрыт: ни списка блюд, ни кнопок заказа - для всех, включая админа
+    const closed=!!S.session&&!S.open;$('list').hidden=closed;document.querySelector('footer').hidden=closed;
     loadDishes();
     $('save').disabled=!S.session||(!S.open&&!S.admin)||(!choose&&!S.me);
   }catch(e){$('info').textContent=e.message}
