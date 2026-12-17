@@ -75,12 +75,13 @@ window.onDishes=()=>{if(!$('dishview').hidden)show(open)};
 $('dishview').onclick=e=>{if(e.target===$('dishview')||e.target.closest('button')){$('dishview').hidden=true;document.body.style.overflow=''}};
 const loadDishes=()=>{const s=document.createElement('script');s.src='dishes.js?v=3';document.body.append(s)};
 // дата из кнопки в группе видна сразу, еще до загрузки
-const sp=/^d(\d\d)(\d\d)(\d{4})$/.exec(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param||'');
+const sp=/^d(\d\d)(\d\d)(\d{4})(?:_(\d+))?$/.exec(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param||'');
 if(sp)$('dinner').textContent='Ужин '+sp[1]+'.'+sp[2]+'.'+sp[3];
 else try{$('dinner').textContent=localStorage.getItem('dinner')||''}catch(e){}
 async function start(){
   try{
-    S=await api('state');
+    const n=Number(new URLSearchParams(location.search).get('s')||sp&&sp[4])||0;
+    S=await api('state',{session:n,date:sp?sp[1]+'.'+sp[2]+'.'+sp[3]:''});
     // старый скрипт не присылает me - тогда список имен, как раньше
     const auto=S.me!==undefined,choose=!auto||S.admin;
     $('who').value=choose&&NAMES.includes(EDIT)?EDIT:auto&&NAMES.includes(S.me)?S.me:'';
@@ -92,7 +93,7 @@ async function start(){
     try{localStorage.setItem('dinner',S.session?'Ужин '+S.date:'')}catch(e){}
     $('info').hidden=true;document.querySelector('.top').hidden=false;$('main').hidden=false;
     // прием закрыт: ни списка блюд, ни кнопок заказа - для всех, включая админа
-    const closed=!!S.session&&!S.open;$('list').hidden=closed;document.querySelector('footer').hidden=closed;
+    const closed=!!S.session&&!S.open&&!(S.admin&&EDIT);$('list').hidden=closed;document.querySelector('footer').hidden=closed;
     loadDishes();
     $('save').disabled=!S.session||(!S.open&&!S.admin)||(!choose&&!S.me);
   }catch(e){$('info').textContent=e.message}
@@ -102,7 +103,7 @@ const img=$('view').querySelector('img');
 $('photo').onclick=()=>{img.src='menu.jpg';img.className='';$('view').hidden=false;document.body.style.overflow='hidden'};
 $('close').onclick=()=>{$('view').hidden=true;document.body.style.overflow=''};
 img.onclick=()=>img.classList.toggle('big');
-$('tools').onclick=()=>location.href='tools.html?v=3'+location.hash;
+$('tools').onclick=()=>location.href='tools.html?v=4'+location.hash;
 $('clear').onclick=()=>{items={};draw();note('Очищено. Нажмите «Сохранить», чтобы отменить заказ')};
 $('save').onclick=async()=>{
   const who=$('who').value;

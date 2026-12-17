@@ -32,23 +32,22 @@ const chefText=()=>{
 };
 function draw(){
   $('main').hidden=false;
-  $('info').textContent=!S.session?'Ужинов еще не было':'Ужин '+S.date+(S.shown!==S.session?' (архив)':S.open?' - прием открыт':' - прием закрыт')+'. Заказов: '+S.orders.length;
+  $('info').textContent=!S.session?'Ужинов еще не было':'Ужин '+S.date+(S.open?' - прием открыт':' - прием закрыт')+'. Заказов: '+S.orders.length;
   $('sess').textContent='';
-  for(const d of S.history){const o=el('option','','Ужин '+d.date+' №'+d.session);o.value=d.session;$('sess').append(o)}
+  for(const d of S.history){const o=el('option','','Ужин '+d.date+' №'+d.session+(d.open?' - открыт':' - закрыт'));o.value=d.session;$('sess').append(o)}
   $('sess').value=S.shown;$('sess').hidden=S.history.length<2;
   $('chef').textContent='';
   const t=chefText();
   for(const l of (t||'Пока пусто').split('\n'))$('chef').append(el('div','',l));
   $('copy').disabled=!t;
   $('orders').textContent='';
-  const live=S.shown===S.session;
   for(const o of S.orders){
     const card=el('div','dish');card.append(el('b','',o.who));
     for(const l of orderLines(o.items))card.append(el('div','',l));
-    if(live){
+    {
       const act=el('div','act'),ed=el('button','','Исправить'),rm=el('button','','Удалить');
-      ed.onclick=()=>location.href='order.html?v=3&edit='+encodeURIComponent(o.who)+location.hash;
-      rm.onclick=async()=>{if(await ask('Удалить заказ: '+o.who+'?'))run('remove',{who:o.who})};
+      ed.onclick=()=>location.href='order.html?v=4&s='+S.shown+'&edit='+encodeURIComponent(o.who)+location.hash;
+      rm.onclick=async()=>{if(await ask('Удалить заказ: '+o.who+'?'))run('remove',{who:o.who,show:S.shown})};
       act.append(ed,rm);card.append(act);
     }
     $('orders').append(card);
@@ -66,10 +65,12 @@ async function run(action,data){
   if(S)draw();
   if(err)$('info').textContent=err;
 }
-$('back').onclick=()=>location.href='order.html?v=3'+location.hash;
+$('back').onclick=()=>location.href='order.html?v=4'+location.hash;
 $('sess').onchange=()=>run('admin',{show:+$('sess').value});
-$('refresh').onclick=()=>run('admin');
-$('toggle').onclick=()=>run('toggle');
+$('refresh').onclick=()=>run('admin',{show:S&&S.shown});
+$('toggle').onclick=async()=>{
+  if(await ask((S.open?'Закрыть':'Открыть')+' прием на ужин '+S.date+' и написать в группу?'))run('toggle',{show:S.shown});
+};
 function sync(){
   const v=$('date').value;
   $('datetext').textContent=v?v.split('-').reverse().join('.'):'Выберите дату';
