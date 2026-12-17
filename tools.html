@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tools</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head><body>
 <h1>Tools</h1>
 <button id="back" class="wide">← К меню</button>
@@ -71,7 +71,7 @@ async function run(action,data){
   if(S)draw();
   if(err)$('info').textContent=err;
 }
-$('back').onclick=()=>location.href='order.html?v=5'+location.hash;
+$('back').onclick=()=>location.href='order.html?v=5'+(S&&S.shown?'&s='+S.shown:'')+location.hash;
 $('sess').onchange=()=>run('admin',{show:+$('sess').value});
 $('refresh').onclick=()=>run('admin',{show:S&&S.shown});
 $('toggle').onclick=async()=>{
@@ -90,7 +90,10 @@ $('new').onclick=async()=>{
   if(!date)return $('info').textContent='Выберите дату ужина';
   if(await ask('Начать ужин '+date+' и отправить кнопку в группу?'))run('newDinner',{date});
 };
-$('copy').onclick=()=>navigator.clipboard.writeText('Dinner '+S.date+'\n\n'+chefText()).then(()=>$('info').textContent='Список скопирован',()=>$('info').textContent='Не удалось скопировать');
-run('admin');
+// сообщение прямо на кнопке: строка вверху страницы отсюда не видна
+let timer;
+const copied=(text,cls)=>{const b=$('copy');b.textContent=text;b.classList.toggle('done',cls);clearTimeout(timer);timer=setTimeout(()=>{b.textContent='Копировать список';b.classList.remove('done')},3000)};
+$('copy').onclick=()=>navigator.clipboard.writeText('Dinner '+S.date+'\n\n'+chefText()).then(()=>copied('✓ Скопировано. Вставьте в чат повару',true),()=>copied('Не удалось скопировать',false));
+run('admin',{show:+new URLSearchParams(location.search).get('s')||undefined});
 </script>
 </body></html>

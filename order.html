@@ -173,7 +173,8 @@ $('who-all').onclick=async()=>{
   try{allOrders(box,await api('state',{session:S.session,date:S.date}))}catch(e){box.textContent=e.message}
 };
 $('allclose').onclick=()=>{$('all').hidden=true;document.body.style.overflow=''};
-$('tools').onclick=()=>location.href='tools.html?v=5'+location.hash;
+// Tools открывается на том же ужине, что и на экране
+$('tools').onclick=()=>location.href='tools.html?v=7'+(S&&S.session?'&s='+S.session:'')+location.hash;
 $('clear').onclick=()=>{items={};draw();note()};
 $('save').onclick=async()=>{
   const who=$('who').value;

@@ -92,3 +92,4 @@ h1,h2,#info{text-shadow:0 1px 4px #000a}
 .line .mild input{flex:none;width:22px;height:22px;min-width:0;margin:0;padding:0;accent-color:#ffd777}
 .line select{min-width:0}
 .ns{color:#ff8a80;font-weight:700}
+#copy.done{background:#2e7d4f;color:#fff;border-color:#7fd8a4;font-weight:700}
