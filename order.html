@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Заказ ужина</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=10">
 </head><body>
 <h1>Заказ ужина</h1>
 <div id="dinner"></div>
@@ -13,13 +13,14 @@
 <div id="mine" hidden></div>
 <button id="tools" class="wide" hidden>⚙ Tools</button>
 <button id="photo" class="wide">📷 Посмотреть фото меню</button>
+<div id="hint">Выберите блюда и основной ингредиент ниже. Нажмите на название блюда, чтобы увидеть описание.</div>
 <div id="list"></div>
 </div>
 <footer hidden><span id="note"></span><div><button id="clear">Очистить</button><button id="save" disabled>Сохранить</button></div></footer>
 <div id="view" hidden><button id="close" aria-label="Закрыть фото меню">✕</button><div class="scroll"><img alt="Меню шеф-повара" title="Нажмите, чтобы увеличить">
-<div class="enter"><label for="nums">Напишите номера блюд через запятую. Основной ингредиент можно выбрать потом в списке.</label>
-<input id="nums" inputmode="decimal" autocomplete="off" placeholder="Например: 1, 3, 3, 7"><small>Повтор номера добавляет порцию</small><small id="numerr"></small>
-<button id="addnums" class="wide">Добавить в заказ</button><button id="noadd" class="wide">Закрыть без добавления</button></div></div></div>
+<div class="enter"><label for="nums">Напишите номера блюд через запятую. Основной ингредиент можно выбрать в списке.</label>
+<input id="nums" inputmode="decimal" autocomplete="off" placeholder="Например: 1,2,3,3 (3,3 - 2 порции)"><small id="numerr"></small>
+<div class="row2"><button id="addnums">Добавить в заказ</button><button id="noadd">Закрыть без добавления</button></div></div></div></div>
 <div id="dishview" hidden><div class="box"><img alt=""><h2></h2><small></small><p></p><small class="by"></small><button class="wide">✕ Закрыть</button></div></div>
 <script src="menu.js?v=3"></script>
 <script>
@@ -122,7 +123,7 @@ async function start(){
     try{localStorage.setItem('dinner',S.session?'Ужин '+S.date:'')}catch(e){}
     $('info').hidden=true;document.querySelector('.top').hidden=false;$('main').hidden=false;
     // прием закрыт: ни списка блюд, ни кнопок заказа - для всех, включая админа
-    const closed=!!S.session&&!S.open&&!(S.admin&&EDIT);$('list').hidden=closed;document.querySelector('footer').hidden=closed;
+    const closed=!!S.session&&!S.open&&!(S.admin&&EDIT);$('list').hidden=$('hint').hidden=closed;document.querySelector('footer').hidden=closed;
     loadDishes();
     may=!!S.session&&(S.open||S.admin)&&(choose||!!S.me);note();
   }catch(e){$('info').textContent=e.message}

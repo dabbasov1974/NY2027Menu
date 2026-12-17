@@ -36,7 +36,7 @@ h1,h2,#info{text-shadow:0 1px 4px #000a}
 #view>.scroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
 #view img{display:block;width:100%}
 #view img.big{width:260%}
-#view #close{align-self:flex-end;margin:6px 10px;width:44px;height:44px;padding:0;border-radius:50%;font-size:20px;flex:none}
+#view #close{align-self:flex-end;margin:4px 8px;width:38px;height:38px;min-height:0;padding:0;border-radius:50%;font-size:20px;flex:none}
 #dinner{text-align:center;color:#fff;font-size:20px;font-weight:600;margin-bottom:10px;text-shadow:0 1px 4px #000a}
 #info[hidden],#main[hidden],footer[hidden],#dishview[hidden]{display:none}
 .name{cursor:pointer}
@@ -63,12 +63,17 @@ h1,h2,#info{text-shadow:0 1px 4px #000a}
 #mine b{display:block;color:#ffd777}
 #mine small{display:block;color:#b5d4f4;font-size:14px}
 #mine b~small:first-of-type{margin-top:6px}
-#view .enter{padding:14px 16px 50vh;color:#fff}
+#view>.scroll{display:flex;flex-direction:column}
+#view img{flex:1 1 0;min-height:0;object-fit:contain}
+#view img.big{flex:none;width:260%}
+#view .enter{flex:none;padding:8px 12px calc(20px + env(safe-area-inset-bottom));color:#fff;font-size:15px}
 #view .enter[hidden]{display:none}
-#view .enter label{display:block;margin-bottom:8px;line-height:1.4}
-#view .enter input{display:block;width:100%;box-sizing:border-box}
-#view .enter small{display:block;color:#b5d4f4;font-size:13px;margin-top:6px}
-#view .enter #numerr{color:#ff9b9b}
+#view .enter label{display:block;margin-bottom:6px;line-height:1.3}
+#view .enter input{display:block;width:100%;box-sizing:border-box;font-size:16px}
+#view .enter #numerr{display:block;color:#ff9b9b;font-size:13px;margin-top:4px}
 #view .enter #numerr:empty{display:none}
-#view .enter button{display:block;width:100%;margin:12px 0 0;min-height:48px}
+#view .enter .row2{display:flex;gap:10px;margin-top:8px;flex:none;overflow:visible}
+#view .enter .row2 button{flex:1 1 0;margin:0;min-height:48px;font-size:14px;padding:4px}
 #addnums{background:#ffd777;color:#0b1a33;font-weight:600}
+#hint{margin:0 4px 10px;color:#fff;font-size:14px;line-height:1.35;text-align:center;text-shadow:0 1px 3px #000}
+#hint[hidden]{display:none}
