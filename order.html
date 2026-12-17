@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Заказ ужина</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head><body>
 <h1>Заказ ужина</h1>
 <div id="dinner"></div>
@@ -14,7 +14,7 @@
 <button id="photo" class="wide">📷 Посмотреть фото меню</button>
 <div id="list"></div>
 </div>
-<footer hidden><span id="note"></span><div><button id="clear">Очистить</button><button id="save" disabled>Сохранить заказ</button></div></footer>
+<footer hidden><span id="note"></span><div><button id="clear">Очистить</button><button id="save" disabled>Сохранить</button></div></footer>
 <div id="view" hidden><button id="close">✕ Закрыть фото меню</button><div><img alt="Меню шеф-повара" title="Нажмите, чтобы увеличить"></div></div>
 <div id="dishview" hidden><div class="box"><img alt=""><h2></h2><small></small><p></p><small class="by"></small><button class="wide">✕ Закрыть</button></div></div>
 <script src="menu.js?v=3"></script>
@@ -23,7 +23,17 @@ const EDIT=new URLSearchParams(location.search).get('edit');
 let S=null,items={};
 for(const n of NAMES)$('who').append(el('option','',n));
 const total=()=>Object.values(items).reduce((n,a)=>n+a.length,0);
-const note=x=>$('note').textContent=x||'Выбрано позиций: '+total();
+const HINT='. Нажмите «Сохранить», чтобы сохранить изменения';
+const note=x=>{const hint=(!x||x==='Очищено')&&may&&changes();$('note').textContent=(x||'Выбрано позиций: '+total())+(hint?HINT:'');sync()};
+// «изменения» - отличие от того, что уже записано в таблице; порядок порций не важен
+let may=false,saving=false;
+const canon=o=>JSON.stringify(Object.keys(o).sort((a,b)=>a-b).filter(k=>o[k].length).map(k=>[k,[...o[k]].sort()]));
+const changes=()=>{const o=S&&S.orders.find(o=>o.who===$('who').value);return canon(items)!==canon(o?o.items:{})};
+function sync(){
+  const dirty=may&&changes();
+  $('save').disabled=saving||!dirty;$('clear').disabled=saving||!total();
+  $('note').classList.toggle('off',!dirty);
+}
 function draw(){
   $('list').textContent='';
   D.forEach(([ru,en,opts],i)=>{
@@ -95,7 +105,7 @@ async function start(){
     // прием закрыт: ни списка блюд, ни кнопок заказа - для всех, включая админа
     const closed=!!S.session&&!S.open&&!(S.admin&&EDIT);$('list').hidden=closed;document.querySelector('footer').hidden=closed;
     loadDishes();
-    $('save').disabled=!S.session||(!S.open&&!S.admin)||(!choose&&!S.me);
+    may=!!S.session&&(S.open||S.admin)&&(choose||!!S.me);note();
   }catch(e){$('info').textContent=e.message}
 }
 $('who').onchange=pick;
@@ -104,16 +114,16 @@ $('photo').onclick=()=>{img.src='menu.jpg';img.className='';$('view').hidden=fal
 $('close').onclick=()=>{$('view').hidden=true;document.body.style.overflow=''};
 img.onclick=()=>img.classList.toggle('big');
 $('tools').onclick=()=>location.href='tools.html?v=4'+location.hash;
-$('clear').onclick=()=>{items={};draw();note('Очищено. Нажмите «Сохранить», чтобы отменить заказ')};
+$('clear').onclick=()=>{items={};draw();note(may&&changes()?'Очищено':'')};
 $('save').onclick=async()=>{
   const who=$('who').value;
   if(!who)return note('Выберите имя');
-  $('save').disabled=true;note('Сохраняю...');
+  saving=true;note('Сохраняю...');
   try{
     S=await api('save',{who,items,text:orderLines(items).join('\n'),session:S.session});
     note(total()?'Заказ сохранен ✓':'Заказ отменен');
   }catch(e){note(e.message)}
-  $('save').disabled=false;
+  saving=false;sync();
 };
 draw();start();
 </script>
